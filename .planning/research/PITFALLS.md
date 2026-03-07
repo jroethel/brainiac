@@ -6,19 +6,19 @@
 
 ## Critical Pitfalls
 
-### Pitfall 1: Twitter API Cost Surprise
+### Pitfall 1: Twitter Capture Path Fragility
 
 **What goes wrong:**
-Developer builds Twitter integration, discovers bookmarks endpoint requires Basic tier ($100/month) or higher. Free tier only allows posting, not reading bookmarks.
+Developer builds only one Twitter capture path (official API or internal API). When it breaks — API pricing change, session cookie expiry, internal API endpoint change — capture stops entirely.
 
 **Why it happens:**
-Twitter/X API pricing changed dramatically in 2023-2025. Documentation is confusing about which endpoints are on which tier. Bookmarks endpoint specifically requires OAuth 2.0 PKCE and paid tier.
+Each individual Twitter capture method has reliability risks. Official API costs $100/mo. Internal GraphQL API changes without notice. Session cookies expire. Browser extensions are desktop-only.
 
 **How to avoid:**
-Budget for Twitter API Basic tier. Alternatively, investigate unofficial methods (browser automation, export tools) as fallback. Consider starting with Reddit (free for personal script apps) to validate the pipeline first.
+Implement multi-path capture from the start. Internal API polling as primary (free, covers mobile bookmarks). Discord share as explicit/categorized path. Extension export as desktop backup. Official API as optional paid fallback. Deduplication across paths prevents double-capture.
 
 **Warning signs:**
-401/403 errors when calling bookmarks endpoint on free tier.
+Relying on a single capture method. No fallback when primary path fails.
 
 **Phase to address:**
 Phase 1 — Platform setup and authentication
@@ -107,7 +107,29 @@ Semantic linking phase — build tuning UI from the start.
 
 ---
 
-### Pitfall 6: Thread/Article Association Complexity
+### Pitfall 6: Session Cookie Expiry (Internal API Path)
+
+**What goes wrong:**
+Internal API capture via Playwright stops working because X session cookies have expired. Service silently returns empty results — no new bookmarks captured for days.
+
+**Why it happens:**
+X rotates session tokens periodically. Cookies extracted from your browser have a limited lifetime. The service doesn't alert you when auth fails.
+
+**How to avoid:**
+1. Detect auth failures (empty responses, 401 returns) and alert immediately.
+2. Build a simple re-auth flow: open X login page in Playwright, use stored credentials.
+3. Have fallback capture paths (Discord share, extension export) that work independently.
+4. Dashboard shows "last successful capture" timestamp per path — stale = broken.
+
+**Warning signs:**
+No new Twitter content captured for 24+ hours despite active bookmarking.
+
+**Phase to address:**
+Twitter connector phase — build auth health monitoring from the start.
+
+---
+
+### Pitfall 7: Thread/Article Association Complexity
 
 **What goes wrong:**
 Developer underestimates the complexity of associating Twitter content — quote tweets, retweets, threads, articles linked in tweets. The Twitter API returns flat data, not relationship graphs.
@@ -193,11 +215,12 @@ Twitter connector phase — basic association first, enhance later.
 
 | Pitfall | Prevention Phase | Verification |
 |---------|-----------------|--------------|
-| Twitter API cost | Phase 1 (setup) | Confirm paid tier access before building connector |
+| Twitter capture fragility | Phase 1 (setup) | Verify at least 2 capture paths work independently |
 | Reddit approval delay | Phase 1 (setup) | Apply immediately, verify credentials work |
 | Obsidian as source of truth | Phase 1 (architecture) | Code review: no vault → DB sync code exists |
 | Embedding cost spiral | Semantic linking phase | Monitor API costs after first 100 embeddings |
 | Over-linking | Semantic linking phase | Review sample of auto-generated links with user |
+| Session cookie expiry | Twitter connector phase | Build auth health check with alerting |
 | Thread association complexity | Twitter connector phase | Time-box to 3 days, ship basic version first |
 
 ## Sources

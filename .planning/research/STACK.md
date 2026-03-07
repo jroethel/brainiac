@@ -21,7 +21,8 @@
 
 | Library | Version | Purpose | When to Use |
 |---------|---------|---------|-------------|
-| twitter-api-v2 | 1.x | Twitter/X API client | For bookmarks, tweets, threads retrieval. Handles OAuth 2.0 PKCE. |
+| twitter-api-v2 | 1.x | Twitter/X API client (paid tier) | For bookmarks, tweets, threads retrieval. Handles OAuth 2.0 PKCE. Only needed if using official API ($100/mo). |
+| playwright | 1.x | Browser automation for Twitter capture | Alternative to paid API — internal API interception via logged-in session. Handles mobile-captured bookmarks. |
 | snoowrap | 1.x | Reddit API wrapper | For saved posts retrieval. Handles OAuth script-type auth. |
 | youtube-transcript | 1.x | YouTube transcript extraction | Extracts captions without YouTube Data API auth. Pair with googleapis for playlist monitoring. |
 | googleapis | 140.x | YouTube Data API + Google Drive API | Playlist items listing, Google Drive file access. |
@@ -73,7 +74,7 @@ npm install -D tsx vitest @types/better-sqlite3 @types/node eslint prettier driz
 | Avoid | Why | Use Instead |
 |-------|-----|-------------|
 | MongoDB | Overhead for single-user, schema flexibility not needed here | SQLite + ChromaDB |
-| Twitter API v1.1 | Deprecated, bookmarks not supported | Twitter API v2 with OAuth 2.0 PKCE |
+| Twitter API v1.1 | Deprecated, bookmarks not supported | Internal API via session + Playwright, or paid API v2 |
 | jsonwebtoken for auth | CommonJS issues with modern ESM setups | jose (ESM-native JWT) |
 | Electron for desktop | Heavy, unnecessary when web UI + local service works | Next.js web frontend |
 | Full Obsidian plugin | Complex lifecycle, not needed for external file writes | Direct vault file system access with gray-matter |
@@ -91,6 +92,12 @@ npm install -D tsx vitest @types/better-sqlite3 @types/node eslint prettier driz
 **If deploying to VPS:**
 - Add PostgreSQL as optional database backend
 - Because SQLite write concurrency is limited under load
+
+**If avoiding Twitter API cost ($100/mo):**
+- Use Playwright with session cookies to poll internal GraphQL bookmarks endpoint
+- Alternatively, use passive interception userscript approach (twitter-bookmarks-downloader)
+- Discord share-to-channel as explicit mobile capture path
+- Official API becomes optional fallback, not a requirement
 
 ## Version Compatibility
 

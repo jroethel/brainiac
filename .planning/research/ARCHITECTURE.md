@@ -46,7 +46,7 @@
 
 | Component | Responsibility | Typical Implementation |
 |-----------|----------------|------------------------|
-| Platform Connectors | Auth, poll, fetch bookmarks/saves from each platform | One module per platform. OAuth tokens in config. Scheduled via node-cron. |
+| Platform Connectors | Auth, poll, fetch bookmarks/saves from each platform | One module per platform. Multiple capture methods per platform (see Twitter Multi-Path below). Scheduled via node-cron. |
 | Normalizer | Convert raw API responses to unified internal format + markdown | Platform-specific parsers → common Content schema → markdown renderer |
 | Categorizer | Assign content to knowledge categories | LLM-based classification with category definitions as context. Fallback: keyword matching. |
 | Linker | Find and create semantic connections between content | Generate embeddings → ChromaDB similarity search → create links above threshold |
@@ -144,6 +144,44 @@ interface Connector {
 **When to use:** Any content change that should appear in Obsidian.
 **Trade-offs:** Vault is always consistent with DB. One-way sync (DB → vault) is simpler than bidirectional.
 
+### Pattern 4: Multi-Path Capture (Twitter/X)
+
+**What:** Multiple capture methods feed the same connector, addressing mobile vs. desktop and cost constraints.
+**When to use:** Specifically for Twitter/X where the official API costs $100/mo and mobile app can't use browser extensions.
+**Trade-offs:** More implementation surface, but avoids hard dependency on expensive API. Each path can fail independently.
+
+**Capture paths (all feed into the same Twitter normalizer):**
+
+| Path | Context | How It Works |
+|------|---------|-------------|
+| Internal API polling | Mobile + Desktop (primary) | Playwright session with your X cookies → poll internal GraphQL bookmarks endpoint on schedule |
+| Discord share | Mobile (explicit + categorized) | Share tweet URL to Discord topic channel → bot picks up → routes to pipeline with category |
+| Browser extension export | Desktop (backup) | ArchivlyX-style extension → export bookmarks as JSON/CSV → service imports |
+| Official API v2 | Fallback / future | Paid Basic tier ($100/mo) → poll bookmarks endpoint → most reliable but costly |
+
+```typescript
+// Twitter connector aggregates from multiple capture paths
+interface CaptureSource {
+  name: string;
+  fetchNew(since: Date): Promise<RawContent[]>;
+}
+
+class TwitterConnector implements Connector {
+  private sources: CaptureSource[] = [
+    new InternalApiSource(sessionCookies),  // primary
+    new DiscordIngestSource('twitter'),      // explicit
+    new ExtensionImportSource(importDir),    // backup
+  ];
+
+  async fetchNew(since: Date): Promise<RawContent[]> {
+    const results = await Promise.allSettled(
+      this.sources.map(s => s.fetchNew(since))
+    );
+    return deduplicateByUrl(results.flat());
+  }
+}
+```
+
 ## Data Flow
 
 ### Ingestion Flow
@@ -186,9 +224,10 @@ interface Connector {
 
 ### Key Data Flows
 
-1. **Bookmark → Knowledge:** Platform bookmark → API fetch → normalize → categorize → store → embed → link → Obsidian file
-2. **Query → Answer:** MCP tool call → semantic/structured search → formatted results → agent response
-3. **Config change → Behavior:** Web dashboard → update category/threshold → polling/linking adapts
+1. **Bookmark → Knowledge:** Platform bookmark → multi-path capture → normalize → categorize → store → embed → link → Obsidian file
+2. **Mobile share → Knowledge:** Share to Discord channel → bot routes with category → normalize → store → embed → link → Obsidian file
+3. **Query → Answer:** MCP tool call → semantic/structured search → formatted results → agent response
+4. **Config change → Behavior:** Web dashboard → update category/threshold → polling/linking adapts
 
 ## Scaling Considerations
 
@@ -230,7 +269,9 @@ interface Connector {
 
 | Service | Integration Pattern | Notes |
 |---------|---------------------|-------|
-| Twitter/X API v2 | OAuth 2.0 PKCE → poll bookmarks endpoint | 15 req/15 min rate limit. 100 items per page, paginate. Requires Basic tier ($100/mo) or higher. |
+| Twitter/X (Internal API) | Playwright session → poll internal GraphQL bookmarks | Primary free path. Session cookies need periodic refresh. Covers mobile-bookmarked content. |
+| Twitter/X (Official API v2) | OAuth 2.0 PKCE → poll bookmarks endpoint | Fallback. 15 req/15 min rate limit. Requires Basic tier ($100/mo). |
+| Twitter/X (Discord share) | User shares tweet URL to Discord channel | Explicit mobile capture with category tagging. Requires Discord bot (future phase). |
 | Reddit API | OAuth script-type → poll /user/{name}/saved | ~1000 saved items accessible. Pre-approval may be needed for new apps in 2025+. |
 | YouTube Data API v3 | API key or OAuth → playlistItems.list | 10,000 quota units/day. Transcript via youtube-transcript lib (no quota). |
 | Google Drive API | OAuth → files.list/get | For importing docs to knowledge base. |

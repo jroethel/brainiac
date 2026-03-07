@@ -11,7 +11,7 @@ Brainiac is a personal knowledge pipeline that monitors bookmark/save activity a
 
 The recommended approach uses TypeScript/Node.js as the core stack with SQLite for structured data and ChromaDB for vector embeddings. The system follows a 4-layer architecture: Capture (platform connectors), Intelligence (normalize, categorize, link), Storage (SQLite + ChromaDB + filesystem), and Access (web frontend, MCP server, Obsidian vault). The database is source of truth; Obsidian vault is a derived output.
 
-Key risks include Twitter API costs ($100/mo Basic tier required for bookmarks), Reddit API application approval delays (2-4 weeks), embedding cost management, and the temptation to over-link content. All are manageable with the prevention strategies documented in PITFALLS.md.
+Key risks include Twitter capture path fragility (mitigated by multi-path strategy: internal API polling, Discord share, extension export), Reddit API application approval delays (2-4 weeks), embedding cost management, and the temptation to over-link content. All are manageable with the prevention strategies documented in PITFALLS.md.
 
 ## Key Findings
 
@@ -62,11 +62,11 @@ Four-layer system with clear boundaries and one-way data flow. Database is sourc
 
 ### Critical Pitfalls
 
-1. **Twitter API costs** — Bookmarks require $100/mo Basic tier. Budget for this or validate with Reddit first.
+1. **Twitter capture fragility** — No single path is 100% reliable. Multi-path capture (internal API + Discord share + extension + optional paid API) ensures resilience.
 2. **Reddit API approval delay** — Apply immediately, takes 2-4 weeks.
 3. **Obsidian as source of truth** — Don't do it. DB → vault is one-way. Bidirectional sync is a trap.
 4. **Over-linking** — Start with high confidence threshold (0.85+), tune down. Cap max links per item.
-5. **Embedding cost spiral** — Use free Gemini embeddings or chunk content. Cache aggressively.
+5. **Session cookie expiry** — Internal API path needs auth health monitoring and alerting.
 
 ## Implications for Roadmap
 
@@ -76,11 +76,11 @@ Four-layer system with clear boundaries and one-way data flow. Database is sourc
 **Addresses:** Database backbone, category definitions, project structure.
 **Avoids:** Pitfall 3 (establishes DB as source of truth from day one).
 
-### Phase 2: Twitter/X Integration
+### Phase 2: Twitter/X Integration (Multi-Path Capture)
 **Rationale:** Most-used capture source. Validates the full pipeline end-to-end.
-**Delivers:** Twitter bookmarks → normalized → categorized → stored → Obsidian.
-**Uses:** twitter-api-v2, OAuth 2.0 PKCE, content normalizer.
-**Avoids:** Pitfall 1 (validates API access early), Pitfall 6 (basic association first).
+**Delivers:** Twitter bookmarks → normalized → categorized → stored → Obsidian. Multiple capture paths: internal API polling (primary, free, covers mobile), Discord share (explicit categorized capture), extension import (desktop backup). Official API as optional paid fallback.
+**Uses:** Playwright (internal API), content normalizer, deduplication across paths.
+**Avoids:** Pitfall 1 (multi-path prevents single-point-of-failure), Pitfall 6 (auth health monitoring).
 
 ### Phase 3: Reddit Integration
 **Rationale:** Second capture source. Validates multi-source deduplication.
@@ -134,7 +134,7 @@ Four-layer system with clear boundaries and one-way data flow. Database is sourc
 ### Research Flags
 
 Phases likely needing deeper research during planning:
-- **Phase 2 (Twitter):** Twitter API pricing tiers, OAuth 2.0 PKCE flow, thread reconstruction
+- **Phase 2 (Twitter):** Internal GraphQL API endpoint discovery, Playwright session management, multi-path dedup strategy
 - **Phase 5 (Semantic Linking):** Embedding model comparison, ChromaDB optimization, confidence threshold tuning
 - **Phase 7 (MCP):** MCP SDK best practices, tool design patterns
 
@@ -157,7 +157,8 @@ Phases with standard patterns (skip research-phase):
 
 ### Gaps to Address
 
-- Twitter API tier needed for bookmarks — confirm exact pricing and whether Basic tier suffices
+- Twitter API tier needed for bookmarks — $100/mo Basic tier is optional fallback, not required
+- Multi-path Twitter capture session management — how often do internal API cookies expire?
 - Reddit API application approval timeline — submit early, track status
 - ChromaDB performance at 10k+ embeddings — benchmark during Phase 5
 - NotebookLM API availability — currently limited, may improve by the time Phase 10+ is reached
