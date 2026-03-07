@@ -144,12 +144,67 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| *(populated during roadmap creation)* | | |
+| FOUND-01 | Phase 1 | Pending |
+| FOUND-02 | Phase 1 | Pending |
+| FOUND-03 | Phase 1 | Pending |
+| FOUND-04 | Phase 1 | Pending |
+| PROC-04 | Phase 1 | Pending |
+| PROC-01 | Phase 2 | Pending |
+| PROC-02 | Phase 2 | Pending |
+| PROC-03 | Phase 2 | Pending |
+| LEARN-01 | Phase 2 | Pending |
+| LEARN-02 | Phase 2 | Pending |
+| TWTR-01 | Phase 3 | Pending |
+| TWTR-02 | Phase 3 | Pending |
+| TWTR-03 | Phase 3 | Pending |
+| TWTR-04 | Phase 3 | Pending |
+| TWTR-05 | Phase 3 | Pending |
+| TWTR-06 | Phase 3 | Pending |
+| TWTR-07 | Phase 3 | Pending |
+| TWTR-08 | Phase 3 | Pending |
+| VAULT-01 | Phase 4 | Pending |
+| VAULT-02 | Phase 4 | Pending |
+| VAULT-03 | Phase 4 | Pending |
+| VAULT-04 | Phase 4 | Pending |
+| VAULT-05 | Phase 4 | Pending |
+| VAULT-06 | Phase 4 | Pending |
+| LINK-01 | Phase 5 | Pending |
+| LINK-02 | Phase 5 | Pending |
+| LINK-03 | Phase 5 | Pending |
+| LINK-04 | Phase 5 | Pending |
+| LINK-05 | Phase 5 | Pending |
+| LINK-06 | Phase 5 | Pending |
+| LEARN-03 | Phase 5 | Pending |
+| LEARN-04 | Phase 5 | Pending |
+| RDDT-01 | Phase 6 | Pending |
+| RDDT-02 | Phase 6 | Pending |
+| RDDT-03 | Phase 6 | Pending |
+| YTUB-01 | Phase 6 | Pending |
+| YTUB-02 | Phase 6 | Pending |
+| YTUB-03 | Phase 6 | Pending |
+| BOT-01 | Phase 7 | Pending |
+| BOT-02 | Phase 7 | Pending |
+| BOT-03 | Phase 7 | Pending |
+| BOT-04 | Phase 7 | Pending |
+| BOT-05 | Phase 7 | Pending |
+| SCHED-01 | Phase 7 | Pending |
+| SCHED-02 | Phase 7 | Pending |
+| SCHED-03 | Phase 7 | Pending |
+| DASH-01 | Phase 8 | Pending |
+| DASH-02 | Phase 8 | Pending |
+| DASH-03 | Phase 8 | Pending |
+| DASH-04 | Phase 8 | Pending |
+| DASH-05 | Phase 8 | Pending |
+| MCP-01 | Phase 8 | Pending |
+| MCP-02 | Phase 8 | Pending |
+| MCP-03 | Phase 8 | Pending |
+| MCP-04 | Phase 8 | Pending |
+| MCP-05 | Phase 8 | Pending |
 
 **Coverage:**
 - v1 requirements: 48 total
-- Mapped to phases: 0
-- Unmapped: 48 ⚠️
+- Mapped to phases: 48
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-03-07*
