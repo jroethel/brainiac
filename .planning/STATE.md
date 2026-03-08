@@ -1,6 +1,6 @@
 # Project State: Brainiac
 
-**Current Phase:** Phase 1 — Foundation
+**Current Phase:** Phase 3 — Twitter/X Integration
 **Phase Status:** Not Started
 **Last Updated:** 2026-03-07
 
@@ -10,16 +10,16 @@
 - **Architecture:** Two-service system — Brainiac (TypeScript) as core engine + Nanobot (Python) as Discord front-door
 - **Storage:** SQLite (structured) + ChromaDB (vectors) + Obsidian vault (derived)
 
-## Current Phase: Foundation
+## Current Phase: Twitter/X Integration
 
-**Goal:** Project scaffold with TypeScript, SQLite database, category system, and core configuration.
+**Goal:** First real connector — capture Twitter bookmarks and feed them through the content pipeline.
 
 **Requirements:**
-- [ ] FOUND-01: SQLite schema
-- [ ] FOUND-02: Category system
-- [ ] FOUND-03: Configuration
-- [ ] FOUND-04: Deduplication
-- [ ] PROC-04: Uncategorized fallback
+- [ ] TWTR-01: Twitter API authentication
+- [ ] TWTR-02: Bookmark polling
+- [ ] TWTR-03: Tweet normalization (threads, quotes, media)
+- [ ] TWTR-04: Tweet visual capture
+- [ ] TWTR-05: Thread/article association
 
 **Blockers:** None
 
@@ -27,8 +27,8 @@
 
 | Phase | Status | Date |
 |-------|--------|------|
-| Phase 1: Foundation | Not Started | — |
-| Phase 2: Content Pipeline | Not Started | — |
+| Phase 1: Foundation | ✅ Complete | 2026-03-07 |
+| Phase 2: Content Pipeline | ✅ Complete | 2026-03-07 |
 | Phase 3: Twitter/X Integration | Not Started | — |
 | Phase 4: Obsidian Vault Sync | Not Started | — |
 | Phase 5: Semantic Linking | Not Started | — |
@@ -45,6 +45,12 @@
 | 2026-03-07 | Bot as front-door, service as engine | Cleaner separation than bot-as-service monolith. |
 | 2026-03-07 | Align with existing vault structure | User has mature Obsidian vault. Don't reinvent. |
 | 2026-03-07 | Learning docs track | User is novice in parts of stack. Build docs per phase. |
+| 2026-03-07 | ULID for IDs | Time-sortable, collision-free, no DB sequence needed. |
+| 2026-03-07 | drizzle-kit push for dev migrations | Simple push-based schema management during development. |
+| 2026-03-07 | Category model: active + attention(1-3) | Active boolean + attention scale (background/aware/focus). |
+| 2026-03-07 | Entity storage: separate tables | entities + content_entities junction for query power. |
+| 2026-03-07 | LLM via z.ai (glm-4.5-air) | Anthropic SDK-compatible proxy. Configurable per-model. |
+| 2026-03-07 | Image fetch: <2MB or auth-required | Fetch small/auth images now; link large public ones. |
 
 ---
 *State initialized: 2026-03-07*
