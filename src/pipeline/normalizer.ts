@@ -61,32 +61,12 @@ function normalizeManual(raw: RawContent): NormalizedContent {
 }
 
 /**
- * Twitter normalizer stub — real implementation in Phase 3.
+ * Twitter normalizer — delegates to enhanced normalizer from connector.
+ * Handles real tweet data (RawTweet) and basic test data (text/author).
  */
-function normalizeTwitter(raw: RawContent): NormalizedContent {
-    const data = raw.rawData as { text?: string; author?: string; images?: string[] };
-    const author = data.author || 'unknown';
-    const text = data.text || '';
-    const title = `@${author}: ${text.slice(0, 60)}${text.length > 60 ? '...' : ''}`;
+import { normalizeTwitterEnhanced } from '../connectors/twitter/normalizer.js';
 
-    const images: ImageRef[] = (data.images || []).map(url => ({
-        originalUrl: url,
-        localPath: null,
-        size: null,
-        requiresAuth: false,
-        status: 'pending' as const,
-    }));
-
-    return {
-        url: raw.url || null,
-        title,
-        body: text,
-        sourcePlatform: 'twitter',
-        rawData: JSON.stringify(raw.rawData),
-        contentHash: contentHash(text),
-        images,
-    };
-}
+const normalizeTwitter: PlatformNormalizer = normalizeTwitterEnhanced;
 
 /**
  * Reddit normalizer stub — real implementation in Phase 6.

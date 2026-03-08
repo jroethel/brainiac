@@ -44,3 +44,31 @@
 ### SQLite at Scale
 - [SQLite in Production](https://www.sqlite.org/whentouse.html) — When SQLite is (and isn't) right
 - [WAL Mode](https://www.sqlite.org/wal.html) — Write-ahead logging explained in depth
+
+## Browser Automation
+
+### Playwright
+- [Playwright Docs](https://playwright.dev/docs/intro) — Getting started guide
+- [Network Interception](https://playwright.dev/docs/network) — Request/response interception (how we capture GraphQL)
+- [Browser Contexts](https://playwright.dev/docs/browser-contexts) — Isolated sessions with cookies
+- [Authentication](https://playwright.dev/docs/auth) — Saving and reusing auth state
+
+### Twitter/X Internal API Scraping
+- [dev.to: Scraping Twitter with Playwright](https://dev.to) — Step-by-step guide with code
+- [GitHub: twitter-bookmarks-playwright](https://github.com) — Reference implementations
+- [HN: X scraping approaches](https://news.ycombinator.com) — Community experiences and gotchas
+- [Reddit: r/webscraping Twitter](https://reddit.com) — Real-world challenges and solutions
+
+**Key learnings from research:**
+- Twitter's frontend uses GraphQL heavily — intercepting these calls gives structured JSON
+- Cookie lifetime is typically days to weeks before re-auth needed
+- GraphQL query IDs can change without notice — requires maintenance
+- Account risk is low for personal use at low polling frequency (every 30 min)
+- Playwright's network interception is more stable than HTML scraping
+
+## HTTP Frameworks
+
+### Fastify
+- [Fastify Docs](https://fastify.dev/docs/latest/) — Official documentation
+- [Fastify vs Express](https://fastify.dev/benchmarks/) — Performance benchmarks
+- [Schema Validation](https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/) — Built-in JSON Schema validation
