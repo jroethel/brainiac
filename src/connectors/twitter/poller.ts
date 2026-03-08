@@ -1,7 +1,7 @@
 import type { BrowserContext } from 'playwright';
-import { createAuthenticatedContext, interactiveLogin, validateSession, saveCookies } from './cookies.js';
+import { createAuthenticatedContext, ensureCookies, validateSession } from './cookies.js';
 import { parseBookmarkResponse, extractCursor } from './parser.js';
-import type { RawTweet, BrowserCookie } from './types.js';
+import type { RawTweet } from './types.js';
 import { eq } from 'drizzle-orm';
 import { sources } from '../../storage/schema.js';
 import { now } from '../../shared/utils.js';
@@ -34,9 +34,12 @@ export async function pollBookmarks(
     // Get or create authenticated context
     let context = await createAuthenticatedContext(options?.cookiePath);
     if (!context) {
-        // No saved cookies — run interactive login
-        const loginResult = await interactiveLogin(options?.cookiePath);
-        // Need fresh context after login
+        // No saved cookies — direct user to setup
+        const hasCookies = await ensureCookies(options?.cookiePath);
+        if (!hasCookies) {
+            return { tweets: [], cursor: null, authExpired: true };
+        }
+        // Retry after confirming cookies exist
         context = await createAuthenticatedContext(options?.cookiePath);
         if (!context) {
             return { tweets: [], cursor: null, authExpired: true };

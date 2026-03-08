@@ -29,47 +29,18 @@ export function saveCookies(cookies: BrowserCookie[], path: string = DEFAULT_COO
 }
 
 /**
- * Launch Playwright, open X login page, wait for user to log in,
- * then save cookies. Returns the browser context for immediate use.
- *
- * This is the interactive login flow — user logs in manually in the browser.
+ * Interactive login is handled by scripts/twitter-login.ts.
+ * This function just checks if cookies exist and directs the user.
  */
-export async function interactiveLogin(
+export async function ensureCookies(
     cookiePath: string = DEFAULT_COOKIE_PATH,
-): Promise<{ context: BrowserContext; cookies: BrowserCookie[] }> {
-    console.log('🔐 Opening X login page — please log in manually...');
+): Promise<boolean> {
+    const cookies = loadCookies(cookiePath);
+    if (cookies && cookies.length > 0) return true;
 
-    const browser = await chromium.launch({ headless: false });
-    const context = await browser.newContext({
-        viewport: { width: 1280, height: 720 },
-        userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-    });
-
-    const page = await context.newPage();
-    await page.goto(`${X_BASE_URL}/login`);
-
-    // Wait for the user to complete login — detected when we land on the home page
-    console.log('⏳ Waiting for login to complete (navigate to home feed)...');
-    await page.waitForURL('**/home', { timeout: 300_000 }); // 5 minute timeout
-
-    // Extract cookies
-    const rawCookies = await context.cookies();
-    const cookies: BrowserCookie[] = rawCookies.map(c => ({
-        name: c.name,
-        value: c.value,
-        domain: c.domain,
-        path: c.path,
-        expires: c.expires,
-        httpOnly: c.httpOnly,
-        secure: c.secure,
-        sameSite: c.sameSite as BrowserCookie['sameSite'],
-    }));
-
-    saveCookies(cookies, cookiePath);
-    console.log(`✅ Cookies saved to ${cookiePath} (${cookies.length} cookies)`);
-
-    await browser.close();
-    return { context, cookies };
+    console.log('❌ No cookies found. Run cookie setup first:');
+    console.log('   npx tsx scripts/twitter-login.ts');
+    return false;
 }
 
 /**
