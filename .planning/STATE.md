@@ -1,6 +1,6 @@
 # Project State: Brainiac
 
-**Current Phase:** Phase 3 — Twitter/X Integration
+**Current Phase:** Phase 4 — Obsidian Vault Sync
 **Phase Status:** Not Started
 **Last Updated:** 2026-03-07
 
@@ -10,16 +10,17 @@
 - **Architecture:** Two-service system — Brainiac (TypeScript) as core engine + Nanobot (Python) as Discord front-door
 - **Storage:** SQLite (structured) + ChromaDB (vectors) + Obsidian vault (derived)
 
-## Current Phase: Twitter/X Integration
+## Current Phase: Obsidian Vault Sync
 
-**Goal:** First real connector — capture Twitter bookmarks and feed them through the content pipeline.
+**Goal:** One-way sync from database to Obsidian vault, generating markdown compatible with existing vault structure.
 
 **Requirements:**
-- [ ] TWTR-01: Twitter API authentication
-- [ ] TWTR-02: Bookmark polling
-- [ ] TWTR-03: Tweet normalization (threads, quotes, media)
-- [ ] TWTR-04: Tweet visual capture
-- [ ] TWTR-05: Thread/article association
+- [ ] VAULT-01: Write content as markdown files
+- [ ] VAULT-02: Directory structure matches categories
+- [ ] VAULT-03: Frontmatter compatible with existing vault
+- [ ] VAULT-04: Create wikilinks for back-references
+- [ ] VAULT-05: One-way sync (DB → vault)
+- [ ] VAULT-06: Atomic file writes
 
 **Blockers:** None
 
@@ -29,7 +30,7 @@
 |-------|--------|------|
 | Phase 1: Foundation | ✅ Complete | 2026-03-07 |
 | Phase 2: Content Pipeline | ✅ Complete | 2026-03-07 |
-| Phase 3: Twitter/X Integration | Not Started | — |
+| Phase 3: Twitter/X Integration | ✅ Complete | 2026-03-07 |
 | Phase 4: Obsidian Vault Sync | Not Started | — |
 | Phase 5: Semantic Linking | Not Started | — |
 | Phase 6: Reddit + YouTube | Not Started | — |
@@ -51,6 +52,9 @@
 | 2026-03-07 | Entity storage: separate tables | entities + content_entities junction for query power. |
 | 2026-03-07 | LLM via z.ai (glm-4.5-air) | Anthropic SDK-compatible proxy. Configurable per-model. |
 | 2026-03-07 | Image fetch: <2MB or auth-required | Fetch small/auth images now; link large public ones. |
+| 2026-03-07 | Manual cookie export over Playwright login | Playwright login flow unreliable; paste auth_token/ct0/twid instead. |
+| 2026-03-07 | Fastify for HTTP capture stub | Schema validation built in, faster than Express. |
+| 2026-03-07 | Retweets as recommender signal | Track who retweeted, not just the original content. |
 
 ## Feature Backlog
 
