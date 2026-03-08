@@ -52,5 +52,14 @@
 | 2026-03-07 | LLM via z.ai (glm-4.5-air) | Anthropic SDK-compatible proxy. Configurable per-model. |
 | 2026-03-07 | Image fetch: <2MB or auth-required | Fetch small/auth images now; link large public ones. |
 
+## Feature Backlog
+
+Ideas captured during development — not scoped to a phase yet.
+
+| # | Feature | Notes |
+|---|---------|-------|
+| B-01 | **Historical bookmark backfill** | Configure a full fetch of older bookmarks going back in time, not just incremental polling. |
+| B-02 | **Staging area / review dashboard** | See what came in, how it was categorized, where stored. Easy override of category/entities. System learns from corrections over time. |
+
 ---
 *State initialized: 2026-03-07*

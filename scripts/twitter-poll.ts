@@ -10,7 +10,7 @@ config();
 
 import { createDb, initializeDb } from '../src/storage/db.js';
 import { seedCategories } from '../src/config/categories.js';
-import { seedDefaults } from '../src/config/settings.js';
+import { seedConfig } from '../src/config/settings.js';
 import { pollBookmarks } from '../src/connectors/twitter/poller.js';
 import { reconstructThreads } from '../src/connectors/twitter/threads.js';
 import { tweetToRawContent, normalizeThread } from '../src/connectors/twitter/normalizer.js';
@@ -26,7 +26,7 @@ async function main() {
     const { db, sqlite } = createDb();
     initializeDb(sqlite);
     seedCategories(db);
-    seedDefaults(db);
+    seedConfig(db);
 
     // Ensure twitter source exists
     const existing = db.select().from(sources).where(eq(sources.platform, 'twitter')).get();
